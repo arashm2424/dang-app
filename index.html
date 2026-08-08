@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>دنگ‌حساب — دفتر حساب سفر</title>
+<style>
+  /* هیچ فونت یا فایل خارجی بارگذاری نمی‌شود؛ برنامه کاملاً آفلاین و مستقل کار می‌کند
+     (این یکی از دلایل اصلی است که در بعضی موبایل‌ها هنگام باز کردن فایل به‌صورت مستقیم، صفحه درست بالا نمی‌آمد). */
+  :root{
+    --paper: #eef1ea;
+    --card: #fbfbf5;
+    --ink: #22302b;
+    --ink-soft: #566259;
+    --line: #c9d0c2;
+    --gold: #b0842c;
+    --gold-deep: #8a6620;
+    --debt: #a5423f;
+    --debt-bg: #f7e9e6;
+    --credit: #3d6b52;
+    --credit-bg: #e6efe8;
+    --radius: 14px;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--paper);
+    background-image: radial-gradient(circle at 1px 1px, rgba(34,48,43,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Vazirmatn", "Noto Sans Arabic", Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+  }
+
+  .wrap{
+    max-width: 760px; margin: 0 auto;
+    padding: 28px 16px 80px;
+    padding-top: max(28px, env(safe-area-inset-top));
+    padding-bottom: max(80px, env(safe-area-inset-bottom));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  /* ---------- Header ---------- */
+  header.masthead{ text-align:center; padding: 18px 10px 26px; }
+  header.masthead .eyebrow{
+    display:inline-block; font-size: 12.5px; letter-spacing: .12em;
+    color: var(--gold-deep); background: rgba(176,132,44,0.12);
+    border: 1px solid rgba(176,132,44,0.35); border-radius: 999px;
+    padding: 4px 14px; font-weight: 600; margin-bottom: 12px;
+  }
+  header.masthead h1{ font-size: 30px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header.masthead p{ margin:0; color: var(--ink-soft); font-size: 14.5px; }
+
+  .perf{ height: 0; border-bottom: 2.5px dashed var(--line); margin: 22px 0; position: relative; }
+  .perf::before, .perf::after{
+    content:""; position:absolute; top:-11px; width:22px; height:22px;
+    background: var(--paper); border-radius: 50%; border: 2.5px dashed var(--line);
+  }
+  .perf::before{ right:-11px; } .perf::after{ left:-11px; }
+
+  /* ---------- Card ---------- */
+  .card{
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 1px 0 rgba(34,48,43,0.03), 0 8px 20px -14px rgba(34,48,43,0.35);
+    padding: 20px; margin-bottom: 20px;
+  }
+  .card h2{ font-size: 15.5px; font-weight: 700; margin: 0 0 14px; display:flex; align-items:center; gap:8px; }
+  .card h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius: 6px; background: var(--ink);
+    color: var(--paper); font-size: 12px; font-weight: 700;
+  }
+  .card-head{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .card-head h2{ margin: 0; }
+  .hint{ color: var(--ink-soft); font-size: 12.5px; margin: -8px 0 14px; }
+
+  /* ---------- Currency inline field ---------- */
+  .currency-field{ display:flex; align-items:center; gap:8px; }
+  .currency-field label{ margin:0; white-space: nowrap; }
+  .currency-field input{ width: 100px; padding: 8px 11px; font-size: 13.5px; }
+
+  /* ---------- People chips ---------- */
+  .people-row{ display:flex; gap:10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .people-row input{ flex: 1 1 200px; }
+  .chips{ display:flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    display:inline-flex; align-items:center; gap:8px; background: #fff;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 8px 7px 14px; font-size: 13.5px; font-weight: 600;
+  }
+  .chip button{
+    border:none; background: var(--debt-bg); color: var(--debt);
+    width:24px; height:24px; border-radius:50%; font-size: 13px; line-height:1;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; -webkit-appearance:none; appearance:none;
+  }
+  .chip button:hover{ background: var(--debt); color:#fff; }
+  .empty{
+    color: var(--ink-soft); font-size: 13.5px; border: 1.5px dashed var(--line);
+    border-radius: 10px; padding: 14px; text-align:center;
+  }
+
+  /* ---------- Form controls ---------- */
+  input[type=text], input[type=number], select{
+    width:100%; font-family: inherit; font-size: 16px; padding: 12px 13px;
+    border-radius: 9px; border: 1.5px solid var(--line); background: #fff;
+    color: var(--ink); outline: none; transition: border-color .15s ease;
+    -webkit-appearance: none; appearance: none;
+    min-height: 46px;
+  }
+  select{
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+    background-position: calc(1em) center, calc(1em + 5px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-left: 28px;
+  }
+  input:focus, select:focus{ border-color: var(--gold); }
+  label{ display:block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 0 0 6px; }
+  .field{ margin-bottom: 14px; }
+  .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px){ .grid2{ grid-template-columns: 1fr; } }
+
+  .participants{ display:flex; flex-wrap:wrap; gap: 8px; margin-top: 4px; }
+  .part-check{
+    display:inline-flex; align-items:center; gap:6px; border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 9px 14px; font-size: 13.5px; font-weight: 600;
+    cursor:pointer; user-select:none; background:#fff; min-height: 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .part-check.on{ border-color: var(--credit); background: var(--credit-bg); color: var(--credit); }
+  .part-check input{ display:none; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border: none; border-radius: 9px; padding: 12px 18px; font-family: inherit;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .08s ease;
+    min-height: 46px; -webkit-appearance: none; appearance: none; touch-action: manipulation;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-gold{ background: var(--gold); color: #fff; }
+  .btn-gold:hover{ background: var(--gold-deep); }
+  .btn-ink{ background: var(--ink); color: #fff; }
+  .btn-ink:hover{ background: #14201c; }
+  .btn-full{ width:100%; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  /* ---------- Expense ticket rows ---------- */
+  .expense{
+    position: relative; display:grid; grid-template-columns: 1fr auto; align-items:center;
+    background:#fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 13px 16px; margin-bottom: 10px;
+  }
+  .expense .info{ padding-left: 14px; min-width:0; }
+  .expense .desc{ font-weight:700; font-size:14.5px; margin-bottom:3px; }
+  .expense .meta{ font-size:12.5px; color: var(--ink-soft); }
+  .expense .meta b{ color: var(--ink); font-weight:700; }
+  .expense .amount-col{
+    text-align:center; min-width: 100px; padding-right: 14px;
+    border-right: 2px dashed var(--line);
+  }
+  .expense .amount{ font-weight:800; font-size:14.5px; color: var(--gold-deep); display:block; }
+  .expense .del{
+    margin-top:6px; border:none; background:none; color: var(--debt);
+    font-size: 12.5px; cursor:pointer; text-decoration:underline;
+    padding: 8px; -webkit-appearance:none; appearance:none;
+  }
+
+  /* ---------- Balances ---------- */
+  .balance-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 11px 4px; border-bottom: 1px solid var(--line); font-size: 14px;
+  }
+  .balance-row:last-child{ border-bottom:none; }
+  .balance-row .name{ font-weight:700; }
+  .balance-row .val{ font-weight:800; }
+  .val.credit{ color: var(--credit); }
+  .val.debt{ color: var(--debt); }
+  .val.zero{ color: var(--ink-soft); }
+  .tag{ font-size: 10.5px; font-weight:700; padding: 2px 8px; border-radius: 999px; margin-inline-start: 8px; }
+  .tag.credit{ background: var(--credit-bg); color: var(--credit); }
+  .tag.debt{ background: var(--debt-bg); color: var(--debt); }
+
+  /* ---------- Settlement ---------- */
+  .settle-item{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:#fff; border: 1px solid var(--line); border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 13px 14px; margin-bottom: 9px; flex-wrap: wrap;
+  }
+  .settle-item .sentence{ font-size:14px; }
+  .settle-item .sentence b{ font-weight: 800; }
+  .settle-item .amt{
+    font-weight:800; color: var(--gold-deep); font-size: 14.5px;
+    background: rgba(176,132,44,0.12); padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  }
+
+  .stamp{
+    display:inline-block; border: 2px solid var(--credit); color: var(--credit);
+    font-weight:800; font-size: 13px; padding: 6px 16px; border-radius: 8px;
+    transform: rotate(-4deg); letter-spacing: .05em;
+  }
+
+  .reset-link{
+    background:none; border:none; color: var(--debt); font-size: 12.5px;
+    text-decoration:underline; cursor:pointer; padding: 6px;
+  }
+  .footrow{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top: -6px; }
+  footer{ text-align:center; color: var(--ink-soft); font-size: 12px; margin-top: 30px; }
+
+  /* ================= PRINT / PDF REPORT ================= */
+  #report{ display: none; }
+
+  @media print{
+    @page{ size: A4; margin: 14mm; }
+    body{ background: #fff !important; background-image: none !important; }
+    .wrap{ display: none !important; }
+    #report{
+      display: block !important;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      color: #000;
+    }
+  }
+
+  /* report styles (also used if shown on screen) */
+  #report .r-head{ text-align:center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 16px; }
+  #report .r-head h1{ font-size: 20px; margin: 0 0 4px; font-weight: 800; }
+  #report .r-head .r-sub{ font-size: 11.5px; color: #444; }
+  #report h3{
+    font-size: 13.5px; font-weight: 800; margin: 18px 0 8px;
+    border-right: 4px solid #000; padding-right: 8px;
+  }
+  #report table{ width:100%; border-collapse: collapse; font-size: 11.5px; }
+  #report th, #report td{ border: 1px solid #999; padding: 6px 8px; text-align: right; vertical-align: top; }
+  #report th{ background: #eee; font-weight: 700; }
+  #report .num-cell{ white-space: nowrap; font-weight: 700; }
+  #report .r-total{
+    display:flex; justify-content:space-between; font-size: 12.5px; font-weight:700;
+    border: 1px solid #999; padding: 8px 10px; margin-bottom: 4px; background:#f5f5f5;
+  }
+  #report ol.pay-list{ padding-right: 18px; margin: 0; font-size: 12.5px; line-height: 2; }
+  #report .r-foot{ margin-top: 20px; font-size: 10.5px; color: #555; text-align:center; border-top: 1px solid #ccc; padding-top: 8px; }
+  #report .ok{ font-size: 12.5px; font-weight: 700; }
+</style>
+</head>
+<body>
+<noscript>
+  <div style="max-width:520px;margin:60px auto;padding:20px;font-family:Tahoma,sans-serif;text-align:center;background:#fff;border:1px solid #c9d0c2;border-radius:14px;">
+    این صفحه به جاوااسکریپت نیاز داره تا کار کنه. اگه توی آیفون/آیپد این پیام رو می‌بینی، فایل رو به‌جای «پیش‌نمایش» (Quick Look)، حتماً با خود مرورگر Safari باز کن: توی اپ Files روی فایل نگه‌دار → Share → و از بین اپ‌ها Safari یا «Open in Safari» رو انتخاب کن.
+  </div>
+</noscript>
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="eyebrow">دفتر حساب سفر</span>
+    <h1>دنگ‌حساب</h1>
+    <p>هزینه‌های سفر رو ثبت کن، ته خط دفتر خودش می‌گه کی به کی چقدر بدهکاره.</p>
+  </header>
+
+  <div class="perf"></div>
+
+  <!-- Step 1: People + currency -->
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="num">۱</span> افراد سفر</h2>
+      <div class="currency-field">
+        <label for="currencyUnit">واحد پول</label>
+        <input type="text" id="currencyUnit" value="یورو" maxlength="10">
+      </div>
+    </div>
+    <p class="hint">اول اسم کسایی که توی سفر یا برنامه بودن رو اضافه کن.</p>
+    <div class="people-row">
+      <input type="text" id="personName" placeholder="مثلاً: آرش" maxlength="30">
+      <button class="btn btn-gold" id="addPersonBtn">افزودن</button>
+    </div>
+    <div id="peopleChips" class="chips"></div>
+  </section>
+
+  <!-- Step 2: Expenses -->
+  <section class="card">
+    <h2><span class="num">۲</span> ثبت هزینه</h2>
+    <p class="hint">هر هزینه رو با اسم کسی که پرداخت کرده و بین چه کسایی تقسیم می‌شه ثبت کن (لازم نیست بین همه تقسیم بشه).</p>
+
+    <div class="field">
+      <label for="expDesc">بابت چی بوده؟</label>
+      <input type="text" id="expDesc" placeholder="مثلاً: شام رستوران، بنزین، اقامتگاه…" maxlength="60">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="expAmount">مبلغ (<span id="curLabel1">یورو</span>)</label>
+        <input type="number" id="expAmount" placeholder="0" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label for="expPayer">پرداخت‌کننده</label>
+        <select id="expPayer"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>بین چه کسایی تقسیم بشه؟</label>
+      <div class="participants" id="participantsBox"></div>
+    </div>
+
+    <button class="btn btn-gold btn-full" id="addExpenseBtn">ثبت هزینه</button>
+  </section>
+
+  <!-- Step 3: Expense list -->
+  <section class="card">
+    <h2><span class="num">۳</span> فهرست هزینه‌ها</h2>
+    <div id="expenseList"></div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- Step 4: Balances -->
+  <section class="card">
+    <h2><span class="num">۴</span> حساب هر نفر</h2>
+    <p class="hint">عدد مثبت یعنی از گروه طلبکاره، عدد منفی یعنی باید پول بده.</p>
+    <div id="balanceList"></div>
+  </section>
+
+  <!-- Step 5: Settlement -->
+  <section class="card">
+    <h2><span class="num">۵</span> تسویه‌حساب نهایی</h2>
+    <p class="hint">کمترین تعداد پرداخت ممکن برای صاف شدن حساب همه.</p>
+    <div id="settleList"></div>
+  </section>
+
+  <!-- Step 6: PDF -->
+  <section class="card">
+    <h2><span class="num">۶</span> خروجی گزارش</h2>
+    <p class="hint">یک صفحه خلاصه شامل ریز هزینه‌ها، سهم هر نفر و لیست پرداخت‌ها. توی پنجره چاپ، مقصد را روی «ذخیره به‌صورت PDF» بگذار.</p>
+    <button class="btn btn-ink btn-full" id="pdfBtn">ساخت گزارش PDF</button>
+  </section>
+
+  <div class="footrow">
+    <span></span>
+    <button class="reset-link" id="resetBtn">پاک کردن همه اطلاعات و شروع دوباره</button>
+  </div>
+
+  <footer>داده‌ها فقط روی همین مرورگر شما ذخیره می‌شه؛ به هیچ سروری ارسال نمی‌شه.</footer>
+</div>
+
+<!-- Printable report -->
+<div id="report"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "dang-app-state-v2";
+  const DEFAULT_CURRENCY = "یورو";
+
+  let state = loadState() || { people: [], expenses: [], currency: DEFAULT_CURRENCY };
+  if(!state.currency) state.currency = DEFAULT_CURRENCY;
+
+  function loadState(){
+    try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch(e){ return null; }
+  }
+  function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+  function uid(){ return Math.random().toString(36).slice(2,10); }
+
+  function fmt(n){
+    const v = Math.abs(Math.round(n * 100) / 100);
+    return v.toLocaleString('fa-IR', { maximumFractionDigits: 2 });
+  }
+  function money(n){ return fmt(n) + " " + state.currency; }
+  function personName(id){ const p = state.people.find(p => p.id === id); return p ? p.name : "—"; }
+
+  // ---------- DOM ----------
+  const personNameInput = document.getElementById('personName');
+  const addPersonBtn = document.getElementById('addPersonBtn');
+  const peopleChips = document.getElementById('peopleChips');
+  const expDesc = document.getElementById('expDesc');
+  const expAmount = document.getElementById('expAmount');
+  const expPayer = document.getElementById('expPayer');
+  const participantsBox = document.getElementById('participantsBox');
+  const addExpenseBtn = document.getElementById('addExpenseBtn');
+  const expenseList = document.getElementById('expenseList');
+  const balanceList = document.getElementById('balanceList');
+  const settleList = document.getElementById('settleList');
+  const currencyUnit = document.getElementById('currencyUnit');
+  const curLabel1 = document.getElementById('curLabel1');
+  const resetBtn = document.getElementById('resetBtn');
+  const pdfBtn = document.getElementById('pdfBtn');
+  const report = document.getElementById('report');
+
+  let selectedParticipants = new Set();
+
+  // ---------- People ----------
+  function addPerson(){
+    const name = personNameInput.value.trim();
+    if(!name) return;
+    if(state.people.some(p => p.name === name)){ personNameInput.value=""; personNameInput.focus(); return; }
+    state.people.push({ id: uid(), name });
+    personNameInput.value = "";
+    saveState(); renderAll(); personNameInput.focus();
+  }
+  function removePerson(id){
+    const used = state.expenses.some(e => e.payerId === id || e.participantIds.includes(id));
+    if(used){ alert("این فرد توی یکی از هزینه‌ها ثبت شده. اول اون هزینه رو حذف کن، بعد این فرد رو پاک کن."); return; }
+    state.people = state.people.filter(p => p.id !== id);
+    saveState(); renderAll();
+  }
+  addPersonBtn.addEventListener('click', addPerson);
+  personNameInput.addEventListener('keydown', e => { if(e.key === 'Enter') addPerson(); });
+
+  function renderPeople(){
+    peopleChips.innerHTML = "";
+    if(state.people.length === 0){
+      peopleChips.innerHTML = '<div class="empty">هنوز کسی اضافه نشده. اسم اولین نفر رو بالا بنویس.</div>';
+      return;
+    }
+    state.people.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = '<span>' + escapeHtml(p.name) + '</span>';
+      const btn = document.createElement('button');
+      btn.textContent = '×'; btn.title = 'حذف';
+      btn.addEventListener('click', () => removePerson(p.id));
+      chip.appendChild(btn);
+      peopleChips.appendChild(chip);
+    });
+  }
+
+  // ---------- Expense form ----------
+  function renderExpenseForm(){
+    const prevPayer = expPayer.value;
+    expPayer.innerHTML = "";
+    if(state.people.length === 0){
+      expPayer.innerHTML = '<option value="">اول یه نفر اضافه کن</option>';
+    }else{
+      state.people.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id; opt.textContent = p.name;
+        expPayer.appendChild(opt);
+      });
+      if(state.people.some(p => p.id === prevPayer)) expPayer.value = prevPayer;
+    }
+
+    const validIds = new Set(state.people.map(p => p.id));
+    selectedParticipants = new Set([...selectedParticipants].filter(id => validIds.has(id)));
+    if(selectedParticipants.size === 0) state.people.forEach(p => selectedParticipants.add(p.id));
+
+    participantsBox.innerHTML = "";
+    if(state.people.length === 0){
+      participantsBox.innerHTML = '<div class="empty">اول افراد سفر رو اضافه کن.</div>';
+    }else{
+      state.people.forEach(p => {
+        const label = document.createElement('label');
+        const on = selectedParticipants.has(p.id);
+        label.className = 'part-check' + (on ? ' on' : '');
+        label.innerHTML = '<input type="checkbox"' + (on ? ' checked' : '') + '> ' + escapeHtml(p.name);
+        label.querySelector('input').addEventListener('change', e => {
+          if(e.target.checked) selectedParticipants.add(p.id); else selectedParticipants.delete(p.id);
+          label.classList.toggle('on', e.target.checked);
+        });
+        participantsBox.appendChild(label);
+      });
+    }
+    addExpenseBtn.disabled = state.people.length === 0;
+  }
+
+  function addExpense(){
+    const desc = expDesc.value.trim() || "هزینه بدون عنوان";
+    const amount = parseFloat(expAmount.value);
+    const payerId = expPayer.value;
+    const participantIds = [...selectedParticipants];
+
+    if(!payerId){ alert("اول یه نفر رو به‌عنوان افراد سفر اضافه کن."); return; }
+    if(!amount || amount <= 0){ alert("مبلغ رو درست وارد کن."); expAmount.focus(); return; }
+    if(participantIds.length === 0){ alert("حداقل باید یک نفر توی تقسیم این هزینه باشه."); return; }
+
+    state.expenses.push({ id: uid(), desc, amount, payerId, participantIds });
+    expDesc.value = ""; expAmount.value = "";
+    saveState(); renderAll(); expDesc.focus();
+  }
+  addExpenseBtn.addEventListener('click', addExpense);
+
+  function removeExpense(id){
+    state.expenses = state.expenses.filter(e => e.id !== id);
+    saveState(); renderAll();
+  }
+
+  function renderExpenses(){
+    expenseList.innerHTML = "";
+    if(state.expenses.length === 0){
+      expenseList.innerHTML = '<div class="empty">هنوز هزینه‌ای ثبت نشده.</div>';
+      return;
+    }
+    [...state.expenses].reverse().forEach(exp => {
+      const row = document.createElement('div');
+      row.className = 'expense';
+      const others = exp.participantIds.map(personName).join('، ');
+      row.innerHTML =
+        '<div class="info">' +
+          '<div class="desc">' + escapeHtml(exp.desc) + '</div>' +
+          '<div class="meta">پرداخت با <b>' + escapeHtml(personName(exp.payerId)) + '</b> · بین: ' + escapeHtml(others) + '</div>' +
+        '</div>' +
+        '<div class="amount-col">' +
+          '<span class="amount">' + money(exp.amount) + '</span>' +
+          '<button class="del">حذف</button>' +
+        '</div>';
+      row.querySelector('.del').addEventListener('click', () => removeExpense(exp.id));
+      expenseList.appendChild(row);
+    });
+  }
+
+  // ---------- Math ----------
+  function computeStats(){
+    const paid = {}, share = {}, balances = {};
+    state.people.forEach(p => { paid[p.id] = 0; share[p.id] = 0; balances[p.id] = 0; });
+
+    state.expenses.forEach(exp => {
+      const per = exp.amount / exp.participantIds.length;
+      if(paid[exp.payerId] !== undefined) paid[exp.payerId] += exp.amount;
+      exp.participantIds.forEach(pid => { if(share[pid] !== undefined) share[pid] += per; });
+    });
+    state.people.forEach(p => { balances[p.id] = paid[p.id] - share[p.id]; });
+    return { paid, share, balances };
+  }
+
+  function computeSettlement(balances){
+    const creditors = [], debtors = [];
+    Object.entries(balances).forEach(([id, b]) => {
+      if(b > 0.005) creditors.push({ id, amt: b });
+      else if(b < -0.005) debtors.push({ id, amt: -b });
+    });
+    creditors.sort((a,b) => b.amt - a.amt);
+    debtors.sort((a,b) => b.amt - a.amt);
+
+    const tx = [];
+    let i = 0, j = 0;
+    while(i < debtors.length && j < creditors.length){
+      const pay = Math.min(debtors[i].amt, creditors[j].amt);
+      if(pay > 0.005) tx.push({ from: debtors[i].id, to: creditors[j].id, amount: pay });
+      debtors[i].amt -= pay; creditors[j].amt -= pay;
+      if(debtors[i].amt <= 0.005) i++;
+      if(creditors[j].amt <= 0.005) j++;
+    }
+    return tx;
+  }
+
+  function renderBalances(stats){
+    balanceList.innerHTML = "";
+    if(state.people.length === 0){
+      balanceList.innerHTML = '<div class="empty">به محض اضافه شدن افراد و هزینه‌ها، حساب هرکس اینجا میاد.</div>';
+      return;
+    }
+    state.people.forEach(p => {
+      const b = stats.balances[p.id] || 0;
+      const row = document.createElement('div');
+      row.className = 'balance-row';
+      let cls = 'zero', tag = '';
+      if(b > 0.005){ cls = 'credit'; tag = '<span class="tag credit">طلبکار</span>'; }
+      else if(b < -0.005){ cls = 'debt'; tag = '<span class="tag debt">بدهکار</span>'; }
+      row.innerHTML =
+        '<span class="name">' + escapeHtml(p.name) + ' ' + tag + '</span>' +
+        '<span class="val ' + cls + '">' + (Math.abs(b) < 0.005 ? '۰ ' + escapeHtml(state.currency) : (b>0?'+ ':'− ') + money(b)) + '</span>';
+      balanceList.appendChild(row);
+    });
+  }
+
+  function renderSettlement(tx){
+    settleList.innerHTML = "";
+    if(state.people.length === 0){
+      settleList.innerHTML = '<div class="empty">اینجا لیست پرداخت‌های نهایی نشون داده می‌شه.</div>';
+      return;
+    }
+    if(tx.length === 0){
+      settleList.innerHTML = '<div style="text-align:center; padding: 10px;"><span class="stamp">حساب همه صافه ✓</span></div>';
+      return;
+    }
+    tx.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'settle-item';
+      row.innerHTML =
+        '<span class="sentence"><b>' + escapeHtml(personName(t.from)) + '</b> باید به <b>' + escapeHtml(personName(t.to)) + '</b> بپردازد</span>' +
+        '<span class="amt">' + money(t.amount) + '</span>';
+      settleList.appendChild(row);
+    });
+  }
+
+  // ---------- Currency ----------
+  currencyUnit.addEventListener('input', () => {
+    state.currency = currencyUnit.value.trim() || DEFAULT_CURRENCY;
+    curLabel1.textContent = state.currency;
+    saveState(); renderAll();
+  });
+
+  // ---------- Reset ----------
+  resetBtn.addEventListener('click', () => {
+    if(confirm("مطمئنی می‌خوای همه افراد و هزینه‌ها پاک بشن؟ این کار برگشت‌پذیر نیست.")){
+      state = { people: [], expenses: [], currency: DEFAULT_CURRENCY };
+      selectedParticipants = new Set();
+      currencyUnit.value = DEFAULT_CURRENCY;
+      curLabel1.textContent = DEFAULT_CURRENCY;
+      saveState(); renderAll();
+    }
+  });
+
+  // ---------- PDF report ----------
+  pdfBtn.addEventListener('click', () => {
+    if(state.expenses.length === 0){ alert("هنوز هزینه‌ای ثبت نشده که گزارشی ازش ساخته بشه."); return; }
+    buildReport();
+    window.print();
+  });
+
+  function buildReport(){
+    const stats = computeStats();
+    const tx = computeSettlement(stats.balances);
+    const total = state.expenses.reduce((s,e) => s + e.amount, 0);
+    const today = new Date().toLocaleDateString('fa-IR');
+
+    let html = '';
+    html += '<div class="r-head"><h1>گزارش حساب سفر</h1>' +
+            '<div class="r-sub">تاریخ گزارش: ' + today +
+            ' · تعداد افراد: ' + fmt(state.people.length) +
+            ' · تعداد هزینه‌ها: ' + fmt(state.expenses.length) + '</div></div>';
+
+    html += '<div class="r-total"><span>جمع کل هزینه‌های سفر</span><span>' + money(total) + '</span></div>';
+
+    // Expenses table
+    html += '<h3>ریز هزینه‌ها</h3><table><thead><tr>' +
+            '<th style="width:26px">#</th><th>بابت</th><th>مبلغ</th><th>پرداخت‌کننده</th>' +
+            '<th>تقسیم بین</th><th>سهم هر نفر</th></tr></thead><tbody>';
+    state.expenses.forEach((e, i) => {
+      const per = e.amount / e.participantIds.length;
+      html += '<tr>' +
+        '<td>' + fmt(i+1) + '</td>' +
+        '<td>' + escapeHtml(e.desc) + '</td>' +
+        '<td class="num-cell">' + money(e.amount) + '</td>' +
+        '<td>' + escapeHtml(personName(e.payerId)) + '</td>' +
+        '<td>' + escapeHtml(e.participantIds.map(personName).join('، ')) + ' (' + fmt(e.participantIds.length) + ' نفر)</td>' +
+        '<td class="num-cell">' + money(per) + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+
+    // Per-person table
+    html += '<h3>حساب هر نفر</h3><table><thead><tr>' +
+            '<th>نام</th><th>چقدر پرداخت کرده</th><th>سهم واقعی‌اش</th><th>وضعیت</th></tr></thead><tbody>';
+    state.people.forEach(p => {
+      const b = stats.balances[p.id] || 0;
+      let status;
+      if(b > 0.005) status = 'طلبکار: ' + money(b);
+      else if(b < -0.005) status = 'بدهکار: ' + money(b);
+      else status = 'صاف';
+      html += '<tr>' +
+        '<td>' + escapeHtml(p.name) + '</td>' +
+        '<td class="num-cell">' + money(stats.paid[p.id] || 0) + '</td>' +
+        '<td class="num-cell">' + money(stats.share[p.id] || 0) + '</td>' +
+        '<td class="num-cell">' + status + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+
+    // Settlement
+    html += '<h3>تسویه‌حساب — چه کسی به چه کسی بپردازد</h3>';
+    if(tx.length === 0){
+      html += '<p class="ok">حساب همه صاف است؛ پرداختی لازم نیست.</p>';
+    }else{
+      html += '<ol class="pay-list">';
+      tx.forEach(t => {
+        html += '<li><b>' + escapeHtml(personName(t.from)) + '</b> باید به <b>' +
+                escapeHtml(personName(t.to)) + '</b> مبلغ <b>' + money(t.amount) + '</b> بپردازد.</li>';
+      });
+      html += '</ol>';
+    }
+
+    html += '<div class="r-foot">روش محاسبه: سهم هر نفر از هر هزینه = مبلغ هزینه ÷ تعداد افرادی که در آن هزینه شریک بوده‌اند. ' +
+            'وضعیت هر نفر = مجموع پرداختی‌هایش − مجموع سهم‌هایش. لیست تسویه با کمترین تعداد پرداخت ممکن محاسبه شده است.</div>';
+
+    report.innerHTML = html;
+  }
+
+  // ---------- Utils ----------
+  function escapeHtml(str){
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderAll(){
+    renderPeople();
+    renderExpenseForm();
+    renderExpenses();
+    const stats = computeStats();
+    renderBalances(stats);
+    renderSettlement(computeSettlement(stats.balances));
+  }
+
+  currencyUnit.value = state.currency;
+  curLabel1.textContent = state.currency;
+  renderAll();
+})();
+</script>
+<script>
+  // اگر به هر دلیلی اسکریپت اصلی خطا بده، به‌جای صفحه‌ی خاموش، یک پیام روشن نشون بده
+  window.addEventListener('error', function(e){
+    if(document.getElementById('fatalErr')) return;
+    var box = document.createElement('div');
+    box.id = 'fatalErr';
+    box.style.cssText = 'max-width:520px;margin:20px auto;padding:16px;font-family:Tahoma,sans-serif;font-size:13px;text-align:right;background:#f7e9e6;border:1px solid #a5423f;border-radius:10px;color:#a5423f;';
+    box.textContent = 'یه خطا توی اجرای برنامه پیش اومد. لطفاً صفحه رو با Safari (نه با پیش‌نمایش فایل) دوباره باز کن. جزئیات فنی: ' + (e.message || 'نامشخص');
+    document.body.insertBefore(box, document.body.firstChild);
+  });
+</script>
+</body>
+</html>
